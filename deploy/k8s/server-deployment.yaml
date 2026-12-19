@@ -1,0 +1,88 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ikuai-tools-service
+  namespace: ikuai
+  labels:
+    app.kubernetes.io/name: ikuai-tools-service
+    app.kubernetes.io/component: server
+    app.kubernetes.io/part-of: ikuai
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ikuai-tools-service
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ikuai-tools-service
+        app.kubernetes.io/component: server
+        app.kubernetes.io/part-of: ikuai
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9100"
+        prometheus.io/path: "/metrics"
+    spec:
+      securityContext:
+        fsGroup: 10001
+      containers:
+        - name: server
+          image: ghcr.io/zy84338719/ikuai-tools-service:latest
+          imagePullPolicy: IfNotPresent
+          args: ["-config", "/app/configs/config.yaml"]
+          ports:
+            - name: http
+              containerPort: 9997
+              protocol: TCP
+            - name: agent-grpc
+              containerPort: 9898
+              protocol: TCP
+            - name: metrics
+              containerPort: 9100
+              protocol: TCP
+          env:
+            - name: TZ
+              value: "Asia/Shanghai"
+            - name: IKUAI_MASTER_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: ikuai-secrets
+                  key: master-key
+                  optional: true
+          volumeMounts:
+            - name: config
+              mountPath: /app/configs/config.yaml
+              subPath: server.yaml
+              readOnly: true
+            - name: data
+              mountPath: /app/data
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+      volumes:
+        - name: config
+          configMap:
+            name: ikuai-server-config
+        - name: data
+          persistentVolumeClaim:
+            claimName: ikuai-server-data

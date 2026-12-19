@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: ikuai
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - nginx-configmap.yaml
+  - pvc.yaml
+  - server-deployment.yaml
+  - server-service.yaml
+  - frontend-deployment.yaml
+  - frontend-service.yaml
+  - ingress.yaml
+
+# Create ikuai-secrets safely via Kustomize overlay or:
+#   kubectl -n ikuai create secret generic ikuai-secrets \
+#     --from-literal=master-key="$(openssl rand -base64 32)" \
+#     --from-literal=api-key="<strong-admin-api-key>"

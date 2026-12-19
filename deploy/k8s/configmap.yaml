@@ -1,0 +1,82 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ikuai-server-config
+  namespace: ikuai
+  labels:
+    app.kubernetes.io/name: ikuai-tools-service
+    app.kubernetes.io/part-of: ikuai
+data:
+  server.yaml: |
+    server:
+      host: "0.0.0.0"
+      port: 9997
+      mode: "debug"          # Change to "release" in production (requires IKUAI_API_KEY)
+      read_timeout: 30
+      write_timeout: 30
+      cors_origins:
+        - "*"
+
+    agent_gateway:
+      enabled: true
+      host: "0.0.0.0"
+      port: 9898
+      service_name: "ikuai-agent-gateway"
+      insecure: true         # Set false + mount TLS certs for public/WAN clusters
+      default_report_interval_sec: 15
+      viewer_report_interval_sec: 5
+      telemetry_retention_days: 7
+      rpc_timeout_sec: 20
+
+    crypto:
+      master_key: ""         # Supplied via IKUAI_MASTER_KEY env from Secret
+      master_key_file: "/app/data/.master.key"
+
+    web:
+      static_dir: ""
+
+    database:
+      driver: "sqlite"       # Switch to mysql/postgres for multi-replica HA
+      db_name: "/app/data/ikuai-tools-service.db"
+
+    redis:
+      enabled: false
+      host: "redis.ikuai.svc"
+      port: 6379
+      password: ""
+      db: 0
+
+    log:
+      level: "info"
+      filename: ""
+      max_size: 100
+      max_backups: 10
+      max_age: 30
+      compress: true
+
+    app:
+      name: "ikuai-tools-service"
+      version: "2.0.0"
+
+    auth:
+      api_key: ""            # Set via Secret / Kustomize overlay
+      realm: "ikuai-tools-service"
+
+    ikuai:
+      base_url: ""
+      token: ""
+      insecure: true
+      timeout: 30
+
+    metrics:
+      enabled: true
+      namespace: "ikuai"
+      path: "/metrics"
+      port: 9100
+
+    jobs:
+      skip_start: false
+      gh_proxy: ""
+      max_per_record:
+        isp: 5000
+        domain: 1000

@@ -1,0 +1,37 @@
+# Cross-network ikuai-agent configuration example
+# Copy to deploy/agent/agent.yaml and fill in server_addr, enrollment_token, and local router credentials.
+
+agent:
+  server_addr: "hub.example.com:443"      # Central ikuai-tools-service Kitex AgentGateway address
+  service_name: "ikuai-agent-gateway"
+  insecure: false                         # true for local/plain-HTTP2; false for TLS 443
+  # ca_cert: "/app/certs/ca.crt"
+  # client_cert: "/app/certs/client.crt"
+  # client_key: "/app/certs/client.key"
+  enrollment_token: ""                    # Generated once in central Web UI -> Cross-network Agents
+  permission_mode: "read_proxy"           # report_only | read_proxy | full_control (local ceiling wins!)
+  report_interval_sec: 15
+  heartbeat_interval_sec: 15
+  gzip_threshold_bytes: 2048
+  rpc_timeout_sec: 20
+  max_concurrent_rpc: 8
+  buffer_path: "/app/data/agent-state.db" # Local SQLite pairing state + offline telemetry buffer
+  max_buffer_items: 2000
+  max_backfill_batch: 20
+  reconnect_min_ms: 1000
+  reconnect_max_ms: 30000
+
+router:
+  name: "branch-router-01"
+  base_url: "https://192.168.1.1"         # Local iKuai v4 router URL (never leaves this machine)
+  token: ""                               # Personal API token from iKuai v4 UI
+  insecure: true
+  timeout_sec: 15
+
+log:
+  level: "info"
+  filename: ""
+  max_size: 100
+  max_backups: 7
+  max_age: 14
+  compress: true

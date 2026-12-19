@@ -1,0 +1,85 @@
+# Production configuration template for ikuai-tools-service
+# Mounted into container at /app/configs/config.yaml
+
+server:
+  host: "0.0.0.0"
+  port: 9997
+  mode: "debug"          # Change to "release" and set auth.api_key in production
+  read_timeout: 30
+  write_timeout: 30
+  cors_origins:
+    - "*"
+
+# CloudWeGo Kitex HTTP/2 bidirectional streaming gateway for cross-network ikuai-agent
+agent_gateway:
+  enabled: true
+  host: "0.0.0.0"
+  port: 9898
+  service_name: "ikuai-agent-gateway"
+  insecure: true         # Set false + configure tls_cert/tls_key for WAN deployments
+  # tls_cert: "/app/certs/server.crt"
+  # tls_key: "/app/certs/server.key"
+  default_report_interval_sec: 15
+  viewer_report_interval_sec: 5
+  telemetry_retention_days: 7
+  rpc_timeout_sec: 20
+
+crypto:
+  # Prefer setting IKUAI_MASTER_KEY env var; falls back to /app/data/.master.key
+  master_key: ""
+  master_key_file: "/app/data/.master.key"
+
+web:
+  static_dir: ""         # Frontend is served by the dedicated nginx container
+
+database:
+  driver: "sqlite"       # Switch to mysql or postgres for HA / multi-replica setups
+  db_name: "/app/data/ikuai-tools-service.db"
+  # For MySQL:
+  # host: "mysql.default.svc"
+  # port: 3306
+  # user: "ikuai"
+  # password: ""
+  # db_name: "ikuai"
+
+redis:
+  enabled: false
+  host: "redis.default.svc"
+  port: 6379
+  password: ""
+  db: 0
+
+log:
+  level: "info"
+  filename: ""
+  max_size: 100
+  max_backups: 10
+  max_age: 30
+  compress: true
+
+app:
+  name: "ikuai-tools-service"
+  version: "2.0.0"
+
+auth:
+  api_key: ""            # Required when server.mode=release
+  realm: "ikuai-tools-service"
+
+ikuai:
+  base_url: ""           # Optional default direct router; manage via UI /api/v1/routers
+  token: ""
+  insecure: true
+  timeout: 30
+
+metrics:
+  enabled: true
+  namespace: "ikuai"
+  path: "/metrics"
+  port: 9100
+
+jobs:
+  skip_start: false
+  gh_proxy: ""
+  max_per_record:
+    isp: 5000
+    domain: 1000

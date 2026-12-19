@@ -1,0 +1,58 @@
+# Adjust host and ingressClassName for your cluster.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ikuai-web
+  namespace: ikuai
+  labels:
+    app.kubernetes.io/part-of: ikuai
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-body-size: "16m"
+spec:
+  ingressClassName: nginx
+  # Uncomment and configure TLS secret for HTTPS
+  # tls:
+  #   - hosts:
+  #       - ikuai.example.com
+  #     secretName: ikuai-web-tls
+  rules:
+    - host: ikuai.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ikuai-frontend
+                port:
+                  number: 80
+---
+# Optional: dedicated gRPC/TLS Ingress for cross-network ikuai-agent connections
+# when your Ingress Controller supports HTTP/2 gRPC routing (nginx.ingress.kubernetes.io/backend-protocol: "GRPCS").
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ikuai-agent-gateway
+  namespace: ikuai
+  labels:
+    app.kubernetes.io/part-of: ikuai
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: agent.ikuai.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ikuai-agent-gateway
+                port:
+                  number: 9898

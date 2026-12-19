@@ -1,0 +1,24 @@
+[Unit]
+Description=iKuai Cross-Network Telemetry & RPC Agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ikuai-agent
+Group=ikuai-agent
+WorkingDirectory=/opt/ikuai-agent
+ExecStart=/opt/ikuai-agent/ikuai-agent -config /opt/ikuai-agent/etc/agent.yaml
+Restart=always
+RestartSec=5s
+LimitNOFILE=65535
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/ikuai-agent/data
+
+[Install]
+WantedBy=multi-user.target

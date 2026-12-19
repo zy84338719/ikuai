@@ -1,0 +1,42 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ikuai-server-http
+  namespace: ikuai
+  labels:
+    app.kubernetes.io/name: ikuai-tools-service
+    app.kubernetes.io/part-of: ikuai
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: ikuai-tools-service
+  ports:
+    - name: http
+      port: 9997
+      targetPort: http
+      protocol: TCP
+    - name: metrics
+      port: 9100
+      targetPort: metrics
+      protocol: TCP
+---
+# Dedicated LoadBalancer Service for cross-network ikuai-agent Kitex bidi-stream (TCP/HTTP2).
+# If exposing via Ingress / NodePort instead, change type to ClusterIP or NodePort.
+apiVersion: v1
+kind: Service
+metadata:
+  name: ikuai-agent-gateway
+  namespace: ikuai
+  labels:
+    app.kubernetes.io/name: ikuai-tools-service
+    app.kubernetes.io/component: agent-gateway
+    app.kubernetes.io/part-of: ikuai
+spec:
+  type: LoadBalancer
+  selector:
+    app.kubernetes.io/name: ikuai-tools-service
+  ports:
+    - name: agent-grpc
+      port: 9898
+      targetPort: agent-grpc
+      protocol: TCP

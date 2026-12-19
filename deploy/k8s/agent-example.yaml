@@ -1,0 +1,82 @@
+# Optional example: deploy ikuai-agent inside a branch Kubernetes cluster (or sidecar in the same cluster).
+# Edit AGENT_SERVER_ADDR, AGENT_ENROLLMENT_TOKEN, and IKUAI_ROUTER_* before applying:
+#   kubectl apply -f deploy/k8s/agent-example.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ikuai-agent-data
+  namespace: ikuai
+  labels:
+    app.kubernetes.io/name: ikuai-agent
+    app.kubernetes.io/part-of: ikuai
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ikuai-agent
+  namespace: ikuai
+  labels:
+    app.kubernetes.io/name: ikuai-agent
+    app.kubernetes.io/component: agent
+    app.kubernetes.io/part-of: ikuai
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ikuai-agent
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ikuai-agent
+        app.kubernetes.io/component: agent
+        app.kubernetes.io/part-of: ikuai
+    spec:
+      containers:
+        - name: agent
+          image: ghcr.io/zy84338719/ikuai-agent:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: TZ
+              value: "Asia/Shanghai"
+            - name: AGENT_SERVER_ADDR
+              value: "ikuai-agent-gateway.ikuai.svc.cluster.local:9898"
+            - name: AGENT_INSECURE
+              value: "true"
+            - name: AGENT_ENROLLMENT_TOKEN
+              value: ""               # Generated from central UI -> Cross-network Agents
+            - name: AGENT_PERMISSION_MODE
+              value: "read_proxy"      # report_only | read_proxy | full_control
+            - name: AGENT_REPORT_INTERVAL_SEC
+              value: "15"
+            - name: AGENT_BUFFER_PATH
+              value: "/app/data/agent-state.db"
+            - name: IKUAI_ROUTER_NAME
+              value: "branch-k8s-router"
+            - name: IKUAI_ROUTER_BASE_URL
+              value: "https://10.10.30.254"
+            - name: IKUAI_ROUTER_TOKEN
+              value: ""
+            - name: IKUAI_ROUTER_INSECURE
+              value: "true"
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: ikuai-agent-data

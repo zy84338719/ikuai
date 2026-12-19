@@ -1,0 +1,29 @@
+name: ikuai-agent
+
+services:
+  ikuai-agent:
+    image: ${AGENT_IMAGE:-ghcr.io/zy84338719/ikuai-agent:latest}
+    build:
+      context: ../../../ikuai-agent
+      dockerfile: Dockerfile
+    container_name: ikuai-agent
+    restart: unless-stopped
+    # Outbound-only connection to central ikuai-tools-service AgentGateway.
+    # Router credentials and SQLite offline buffer stay strictly inside /app/data.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - TZ=${TZ:-Asia/Shanghai}
+      - AGENT_SERVER_ADDR=${AGENT_SERVER_ADDR:-hub.example.com:443}
+      - AGENT_SERVICE_NAME=${AGENT_SERVICE_NAME:-ikuai-agent-gateway}
+      - AGENT_INSECURE=${AGENT_INSECURE:-false}
+      - AGENT_ENROLLMENT_TOKEN=${AGENT_ENROLLMENT_TOKEN:-}
+      - AGENT_PERMISSION_MODE=${AGENT_PERMISSION_MODE:-read_proxy}
+      - AGENT_REPORT_INTERVAL_SEC=${AGENT_REPORT_INTERVAL_SEC:-15}
+      - IKUAI_ROUTER_NAME=${IKUAI_ROUTER_NAME:-branch-router-01}
+      - IKUAI_ROUTER_BASE_URL=${IKUAI_ROUTER_BASE_URL:-https://192.168.1.1}
+      - IKUAI_ROUTER_TOKEN=${IKUAI_ROUTER_TOKEN:-}
+      - IKUAI_ROUTER_INSECURE=${IKUAI_ROUTER_INSECURE:-true}
+    volumes:
+      - ./data:/app/data
+      - ./agent.yaml:/app/etc/agent.yaml:ro

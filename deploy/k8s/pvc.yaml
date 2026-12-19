@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ikuai-server-data
+  namespace: ikuai
+  labels:
+    app.kubernetes.io/name: ikuai-tools-service
+    app.kubernetes.io/part-of: ikuai
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
