@@ -1,0 +1,19 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "连接 iKuai 路由器（经 ikuai-tools-service）",
+        "description": "填写中心端服务地址与 API Key（可选路由器名，留空默认第一台，支持直连与跨网 Agent 路由器）。",
+        "data": {
+          "base_url": "ikuai-tools-service 地址",
+          "api_key": "API Key（服务端未开启鉴权时留空）",
+          "router_id": "路由器名称（可选）"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "无法连接到 ikuai-tools-service，请检查地址与 API Key。",
+      "no_routers": "目标服务端尚未添加任何直连或跨网 Agent 路由器。"
+    }
+  }
+}

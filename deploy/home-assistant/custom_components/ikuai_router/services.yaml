@@ -1,0 +1,79 @@
+block_client:
+  name: 定时封禁终端
+  description: 通过 MAC 黑名单模式封禁指定终端，支持到点自动解封。
+  fields:
+    mac:
+      name: MAC 地址
+      required: true
+      example: "aa:bb:cc:dd:ee:ff"
+      selector:
+        text:
+    minutes:
+      name: 封禁时长（分钟，0 为永久）
+      default: 120
+      example: 120
+      selector:
+        number:
+          min: 0
+          max: 43200
+    reason:
+      name: 原因备注
+      default: "HomeAssistant"
+      selector:
+        text:
+    router_id:
+      name: 路由器名称（可选，多路由器时指定）
+      selector:
+        text:
+
+unblock_client:
+  name: 解除终端封禁
+  description: 立即移除由本平台创建的终端封禁规则。
+  fields:
+    mac:
+      name: MAC 地址
+      required: true
+      example: "aa:bb:cc:dd:ee:ff"
+      selector:
+        text:
+    router_id:
+      name: 路由器名称（可选）
+      selector:
+        text:
+
+wake_on_lan:
+  name: 网络唤醒 (WOL)
+  description: 通过路由器向局域网目标设备发送 WOL 唤醒魔术包。
+  fields:
+    mac:
+      name: MAC 地址
+      required: true
+      example: "aa:bb:cc:dd:ee:ff"
+      selector:
+        text:
+    router_id:
+      name: 路由器名称（可选）
+      selector:
+        text:
+
+run_health_check:
+  name: 发起路由体检
+  description: 触发爱快路由器快速体检以更新综合健康分。
+
+start_speedtest:
+  name: 发起线路测速
+  description: 对指定 WAN 口发起线路测速。
+  fields:
+    interface:
+      name: WAN 接口
+      default: "wan1"
+      example: "wan1"
+
+reconnect_wan:
+  name: 重拨 WAN 接口
+  description: 触发指定 WAN 口的 PPPoE 重连。
+  fields:
+    interface_id:
+      name: WAN 接口 ID
+      default: 1
+      example: 1
