@@ -21,8 +21,8 @@ spec:
     spec:
       containers:
         - name: nginx
-          image: ghcr.io/zy84338719/ikuai-frontend:latest
-          imagePullPolicy: IfNotPresent
+          image: ghcr.io/zy84338719/ikuai-frontend:2.0.0
+          imagePullPolicy: Always
           ports:
             - name: http
               containerPort: 80

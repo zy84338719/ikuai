@@ -29,8 +29,8 @@ spec:
         fsGroup: 10001
       containers:
         - name: server
-          image: ghcr.io/zy84338719/ikuai-tools-service:latest
-          imagePullPolicy: IfNotPresent
+          image: ghcr.io/zy84338719/ikuai-server:2.0.0
+          imagePullPolicy: Always
           args: ["-config", "/app/configs/config.yaml"]
           ports:
             - name: http
