@@ -51,6 +51,38 @@ spec:
                   name: ikuai-secrets
                   key: master-key
                   optional: true
+            # Optional Nacos registry & remote config (oekit registry/nacos);
+            # falls back to the nacos: block in server.yaml when unset.
+            - name: NACOS_ADDR
+              valueFrom:
+                secretKeyRef:
+                  name: ikuai-secrets
+                  key: nacos-addr
+                  optional: true
+            - name: NACOS_NAMESPACE_ID
+              valueFrom:
+                secretKeyRef:
+                  name: ikuai-secrets
+                  key: nacos-namespace-id
+                  optional: true
+            - name: NACOS_DATA_ID
+              valueFrom:
+                secretKeyRef:
+                  name: ikuai-secrets
+                  key: nacos-data-id
+                  optional: true
+            - name: NACOS_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: ikuai-secrets
+                  key: nacos-username
+                  optional: true
+            - name: NACOS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ikuai-secrets
+                  key: nacos-password
+                  optional: true
           volumeMounts:
             - name: config
               mountPath: /app/configs/config.yaml

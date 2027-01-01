@@ -28,6 +28,18 @@ router:
   insecure: true
   timeout_sec: 15
 
+# Optional Nacos service discovery (oekit registry/nacos + NNS).
+# addr empty = direct dial to agent.server_addr (default). When set, the agent
+# resolves agent.service_name via Nacos and falls back to server_addr on outage.
+nacos:
+  addr: ""
+  context_path: "/nacos"
+  namespace_id: ""
+  group: "DEFAULT_GROUP"
+  username: ""
+  password: ""
+  grpc_port: 0
+
 log:
   level: "info"
   filename: ""

@@ -74,6 +74,19 @@ data:
       path: "/metrics"
       port: 9100
 
+    # Nacos 注册发现 + 远程配置（oekit registry/nacos），addr 留空即关闭。
+    # 配置后 ikuai-tools-service 与 ikuai-agent-gateway 启动就绪即注册。
+    nacos:
+      addr: ""               # e.g. "nacos.ikuai.svc:8848"
+      context_path: "/nacos"
+      namespace_id: ""
+      group: "DEFAULT_GROUP"
+      data_id: ""
+      username: ""
+      password: ""
+      service_name: ""
+      grpc_port: 0
+
     jobs:
       skip_start: false
       gh_proxy: ""

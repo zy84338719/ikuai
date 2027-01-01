@@ -77,6 +77,21 @@ metrics:
   path: "/metrics"
   port: 9100
 
+# Nacos service registry & remote config (oekit registry/nacos).
+# addr empty disables. When set, ikuai-tools-service and ikuai-agent-gateway
+# register in Nacos (agents may then discover the gateway), and data_id (when
+# set) is merged over this file at startup. Env override: NACOS_ADDR etc.
+nacos:
+  addr: ""
+  context_path: "/nacos"
+  namespace_id: ""
+  group: "DEFAULT_GROUP"
+  data_id: ""
+  username: ""
+  password: ""
+  service_name: ""
+  grpc_port: 0
+
 jobs:
   skip_start: false
   gh_proxy: ""
